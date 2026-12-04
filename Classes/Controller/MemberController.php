@@ -22,6 +22,12 @@ class MemberController extends BaseSettingsController
 
   public function detailAction(?Member $member = null, ?Location $location = null): ResponseInterface
   {
+    if ($member != null) {
+      $this->denyUnlessActiveMember($member);
+    } else if ($location != null) {
+      $this->denyUnlessActiveMember($location->getMember());
+    }
+
     $this->setDefaultSettingsIfRequired();
 
     if ($member != null) {

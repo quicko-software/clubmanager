@@ -2,12 +2,32 @@
 
 namespace Quicko\Clubmanager\Controller;
 
+use Quicko\Clubmanager\Domain\Model\Member;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
+use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
+use TYPO3\CMS\Frontend\Controller\ErrorController;
 
 class BaseSettingsController extends ActionController
 {
+  /**
+   * #6438: Öffentliche Detailseiten zeigen nur aktive Mitglieder und deren Standorte, wie die
+   * Listen (findPublicActive). Alles andere antwortet mit "Seite nicht gefunden".
+   *
+   * @throws PropagateResponseException
+   */
+  protected function denyUnlessActiveMember(?Member $member): void
+  {
+    if ($member?->getState() === Member::STATE_ACTIVE) {
+      return;
+    }
+    throw new PropagateResponseException(
+      GeneralUtility::makeInstance(ErrorController::class)->pageNotFoundAction($this->request, 'Member is not publicly available'),
+      1796385600
+    );
+  }
+
   protected function setDefaultSettingsIfRequired(): void
   {
     $this->updateDefaultSettingsIfRequired();
