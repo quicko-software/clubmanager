@@ -19,7 +19,6 @@ $EM_CONF[$_EXTKEY] = [
         ],
         'suggests' => [
             'php' => '8.3.1-8.3.99',
-            'vhs' => '7.2.0-8.99.99',
             'cms-felogin' => '13.4.0-14.3.99',
             'bootstrap_package' => '16.0.0-16.0.99',
         ],
