@@ -368,6 +368,48 @@ body:has(.clubmanager-backend-module) {
     padding: 20px;
   }
 
+  // Ladeanzeige: kompakte Karte im Stil der Kopfzeile, mittig im Tabellenkörper.
+  // DataTables schaltet sie per Inline-Style; solange sie sichtbar ist, bekommt der
+  // Tabellenbereich Platz und die Ladezeile ("Wird geladen ..") wird ausgeblendet.
+  div.dt-container {
+    .dt-scroll:has(> div.dt-processing[style*="block"]) {
+      min-height: 150px;
+
+      tr:has(> td.dt-empty) {
+        visibility: hidden;
+      }
+
+      .dt-scroll-body table:has(td.dt-empty) {
+        background: transparent;
+      }
+    }
+
+    div.dt-processing {
+      top: calc(50% + 14px);
+      left: 50%;
+      width: auto;
+      margin: 0;
+      padding: 10px 20px 0;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      background: #333;
+      color: #fff;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+
+      > div:last-child {
+        margin: 10px auto;
+
+        > div {
+          background: $color-primary;
+        }
+      }
+    }
+  }
+
   div.dtsp-panesContainer {
     button {
       color: black;
