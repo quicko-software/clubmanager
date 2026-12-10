@@ -16,6 +16,8 @@ class LocationController extends BaseSettingsController
 
   public function detailAction(?Location $location = null): ResponseInterface
   {
+    $this->denyIfArgumentIsUnresolved('location', $location);
+
     if ($location !== null) {
       $this->denyUnlessActiveMember($location->getMember());
     }

@@ -28,6 +28,28 @@ class BaseSettingsController extends ActionController
     );
   }
 
+  /**
+   * #6441: Ein übergebenes Argument, das zu keinem Datensatz aufgelöst wurde (ausgeblendet,
+   * gelöscht oder unbekannte UID), antwortet mit "Seite nicht gefunden". Ohne Argument bleibt
+   * der Aufruf erlaubt, damit mehrere Detail-Plugins auf einer Seite stehen können.
+   *
+   * @throws PropagateResponseException
+   */
+  protected function denyIfArgumentIsUnresolved(string $argumentName, ?object $resolved): void
+  {
+    if ($resolved !== null || !$this->request->hasArgument($argumentName)) {
+      return;
+    }
+    $submitted = $this->request->getArgument($argumentName);
+    if ($submitted === null || $submitted === '' || $submitted === []) {
+      return;
+    }
+    throw new PropagateResponseException(
+      GeneralUtility::makeInstance(ErrorController::class)->pageNotFoundAction($this->request, 'Record is not available'),
+      1796817600
+    );
+  }
+
   protected function setDefaultSettingsIfRequired(): void
   {
     $this->updateDefaultSettingsIfRequired();

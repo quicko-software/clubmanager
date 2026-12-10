@@ -22,6 +22,9 @@ class MemberController extends BaseSettingsController
 
   public function detailAction(?Member $member = null, ?Location $location = null): ResponseInterface
   {
+    $this->denyIfArgumentIsUnresolved('member', $member);
+    $this->denyIfArgumentIsUnresolved('location', $location);
+
     if ($member != null) {
       $this->denyUnlessActiveMember($member);
     } else if ($location != null) {
