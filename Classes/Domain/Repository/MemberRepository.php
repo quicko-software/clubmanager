@@ -25,11 +25,11 @@ class MemberRepository extends Repository
   public function findByFeUserName(string $feUserName): ?object
   {
     $query = $this->createQuery();
-    $this->disableQueryRestrictions($query);
+    $this->commonQueryRestrictions($query);
     $query->matching(
       $query->logicalAnd(
         $query->equals('feuser.username', $feUserName),
-        $query->equals('state', Member::STATE_ACTIVE),
+        $query->equals('state', Member::STATE_ACTIVE)
       )
     );
 
@@ -62,18 +62,45 @@ class MemberRepository extends Repository
   }
 
   /**
-   * Summary of disableQueryRestrictions.
+   * Applies the common query settings profile shared by the custom finder
+   * methods of this repository.
+   *
+   * The default profile lifts all storage page and enable field restrictions,
+   * because most custom finders operate on records regardless of visibility
+   * or storage page. Callers wanting a different profile must pass the flags
+   * explicitly.
    *
    * @param QueryInterface<T> $query
+   * @param bool $ignoreEnableFields if TRUE, all enable fields are ignored. In
+   *                                 combination with $fieldsToIgnore, only the
+   *                                 listed fields are ignored. If FALSE, all
+   *                                 enable fields are respected, regardless of
+   *                                 $fieldsToIgnore.
+   * @param bool $respectStoragePage if FALSE, records are not restricted to
+   *                                 the configured storage pages.
+   * @param bool $includeDeleted if TRUE, deleted records are included in the
+   *                             result. This cannot be combined with
+   *                             $ignoreEnableFields = FALSE: the core throws
+   *                             an InconsistentQuerySettingsException (1460975922)
+   *                             in frontend context at query execution time.
+   * @param string[] $fieldsToIgnore enable fields to ignore, given as the
+   *                                 enablecolumns KEYS from TCA ('disabled',
+   *                                 'starttime', 'endtime', 'fe_group'), not
+   *                                 the column names. Only effective with
+   *                                 $ignoreEnableFields = TRUE, and only
+   *                                 honoured in frontend context: the backend
+   *                                 branch of the extbase query parser ignores
+   *                                 this list completely and drops all enable
+   *                                 field constraints instead.
    */
-  protected function disableQueryRestrictions(QueryInterface $query, ?bool $includeDeleted = false): void
+  protected function commonQueryRestrictions(QueryInterface $query, bool $ignoreEnableFields = true, bool $respectStoragePage = false, bool $includeDeleted = false, array $fieldsToIgnore = []): void
   {
     $querySettings = $query->getQuerySettings();
-    $querySettings
-      ->setIgnoreEnableFields(true)
-      ->setRespectStoragePage(false);
-    if ($includeDeleted) {
-      $querySettings->setIncludeDeleted(true);
+    $querySettings->setIgnoreEnableFields($ignoreEnableFields);
+    $querySettings->setRespectStoragePage($respectStoragePage);
+    $querySettings->setIncludeDeleted($includeDeleted);
+    if (!empty($fieldsToIgnore)) {
+      $querySettings->setEnableFieldsToBeIgnored($fieldsToIgnore);
     }
   }
 
@@ -83,8 +110,7 @@ class MemberRepository extends Repository
   public function findAllEndedWithWrongState(DateTime $refDate): iterable
   {
     $query = $this->createQuery();
-    $query->getQuerySettings()->setRespectStoragePage(false);
-    $query->getQuerySettings()->setIgnoreEnableFields(true);
+    $this->commonQueryRestrictions($query);
     $query->matching(
       $query->logicalAnd(
         $query->equals('state', Member::STATE_ACTIVE),
@@ -93,7 +119,7 @@ class MemberRepository extends Repository
         $query->logicalNot(
           $query->equals('endtime', null)
         )
-      ),
+      )
     );
 
     return $query->execute();
@@ -105,8 +131,7 @@ class MemberRepository extends Repository
   public function findAllCanceleddWithWrongState(): iterable
   {
     $query = $this->createQuery();
-    $query->getQuerySettings()->setRespectStoragePage(false);
-    $query->getQuerySettings()->setIgnoreEnableFields(true);
+    $this->commonQueryRestrictions($query);
     $query->matching(
       $query->logicalAnd(
         $query->equals('state', Member::STATE_CANCELLED),
@@ -114,7 +139,7 @@ class MemberRepository extends Repository
           $query->equals('endtime', null),
           $query->equals('endtime', 0)
         )
-      ),
+      )
     );
 
     return $query->execute();
@@ -128,8 +153,7 @@ class MemberRepository extends Repository
   public function findAllActiveInPid(int $pid, DateTime $endDate): iterable
   {
     $query = $this->createQuery();
-    $query->getQuerySettings()->setRespectStoragePage(false);
-    $query->getQuerySettings()->setEnableFieldsToBeIgnored(['endtime', 'starttime']);
+    $this->commonQueryRestrictions($query, fieldsToIgnore: ['endtime', 'starttime']);
     $query->matching(
       $query->logicalAnd(
         $query->equals('pid', $pid),
@@ -156,33 +180,30 @@ class MemberRepository extends Repository
   public function findOneByEmailAndPid(string $email, int $pid): iterable
   {
     $query = $this->createQuery();
-    $querySettings = $query->getQuerySettings();
-    $querySettings->setRespectStoragePage(false);
     // but not: ->setIgnoreEnabledFields(true) because we want all active, visible etc. user
+    $this->commonQueryRestrictions($query, ignoreEnableFields: false);
     $constraints = [
       $query->equals('email', $email),
       $query->equals('pid', $pid),
     ];
 
-    $result = $query->matching(
-      $query->logicalAnd(...$constraints)
-    )
-      ->execute();
+    $result = $query->matching($query->logicalAnd(...$constraints))
+        ->execute();
 
     return $result;
   }
 
   /**
-   * @param int[] $memberPidList list of pids where to look for members, e.g. [12,488,7] or null
+   * @param int[] $memberPidList
+   *                             list of pids where to look for members, e.g. [12,488,7] or null
    *
    * @return QueryResultInterface<T>
    */
   public function findMemberRoRemind(int $minDaysSinceLastEmail, array $memberPidList): iterable
   {
     $query = $this->createQuery();
-    $querySettings = $query->getQuerySettings();
-    $querySettings->setRespectStoragePage(false);
     // but not: ->setIgnoreEnabledFields(true) because we want all active, visible etc. user
+    $this->commonQueryRestrictions($query, ignoreEnableFields: false);
 
     $minElapsedTimeSec = $minDaysSinceLastEmail * 24 * 60 * 60;
     $xDaysAgoSec = time() - $minElapsedTimeSec;
@@ -196,10 +217,8 @@ class MemberRepository extends Repository
       $constraints[] = $query->in('pid', $memberPidList);
     }
 
-    $result = $query->matching(
-      $query->logicalAnd(...$constraints)
-    )
-      ->execute();
+    $result = $query->matching($query->logicalAnd(...$constraints))
+        ->execute();
 
     return $result;
   }
@@ -214,9 +233,7 @@ class MemberRepository extends Repository
   public function findActivePublic(?array $sorting = null): iterable
   {
     $query = $this->createQuery();
-    $query->matching(
-      $query->equals('state', Member::STATE_ACTIVE),
-    );
+    $query->matching($query->equals('state', Member::STATE_ACTIVE));
     if ($sorting != null) {
       $query->setOrderings($sorting);
     }
@@ -229,18 +246,17 @@ class MemberRepository extends Repository
    *
    * @return T|null
    */
-  public function findByUidWithoutStoragePage(int $uid, ?bool $includeDeleted = false): ?object
+  public function findByUidWithoutStoragePage(int $uid, bool $includeDeleted = false): ?object
   {
     $query = $this->createQuery();
-    $this->disableQueryRestrictions($query, $includeDeleted);
+    $this->commonQueryRestrictions($query, includeDeleted: $includeDeleted);
     $constraints = [
       $query->equals('uid', $uid),
     ];
 
-    $result = $query->matching(
-      $query->logicalAnd(...$constraints)
-    )
-      ->execute()->getFirst();
+    $result = $query->matching($query->logicalAnd(...$constraints))
+        ->execute()
+        ->getFirst();
 
     return $result;
   }
@@ -250,19 +266,17 @@ class MemberRepository extends Repository
    *
    * @return QueryResultInterface<T>
    */
-  public function findAllByUids(array $uids, ?bool $includeDeleted = false): iterable
+  public function findAllByUids(array $uids, bool $includeDeleted = false): iterable
   {
     $query = $this->createQuery();
-    $this->disableQueryRestrictions($query, $includeDeleted);
+    $this->commonQueryRestrictions($query, includeDeleted: $includeDeleted);
 
     $constraints = [
       $query->in('uid', $uids),
     ];
 
-    $result = $query->matching(
-      $query->logicalAnd(...$constraints)
-    )
-      ->execute();
+    $result = $query->matching($query->logicalAnd(...$constraints))
+        ->execute();
 
     return $result;
   }
