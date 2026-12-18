@@ -9,18 +9,27 @@ use Quicko\Clubmanager\Records\CachedMemberRecordRepository;
 use Quicko\Clubmanager\Records\MemberRecordRepository;
 use Quicko\Mailjournal\Mail\Generator\Arguments\BaseMailGeneratorArguments;
 use Quicko\Mailjournal\Mail\Generator\BaseMailGenerator;
+use TYPO3\CMS\Core\Exception\SiteNotFoundException;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 abstract class BaseMemberUidMailGenerator extends BaseMailGenerator
 {
-  protected function getMailLanguage(int $pageId): string
+  /**
+   * Default language of the site that contains the member's folder. Without a site the mail is still
+   * generated; null leaves the language to TYPO3's own detection, as before the site language was used.
+   */
+  protected function getMailLanguage(int $pageId): ?string
   {
-    return GeneralUtility::makeInstance(SiteFinder::class)
-      ->getSiteByPageId($pageId)
-      ->getDefaultLanguage()
-      ->getLocale()
-      ->getLanguageCode();
+    try {
+      return GeneralUtility::makeInstance(SiteFinder::class)
+        ->getSiteByPageId($pageId)
+        ->getDefaultLanguage()
+        ->getLocale()
+        ->getLanguageCode();
+    } catch (SiteNotFoundException) {
+      return null;
+    }
   }
 
   /**
