@@ -826,30 +826,38 @@ class Member extends AbstractEntity
     );
   }
 
+  /**
+   * Masks a single address value; only the <br> line breaks of the address helpers are markup (#6354).
+   */
+  private static function htmlValue(?string $value): string
+  {
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+  }
+
   public function buildHtmlAddress(): string
   {
     $result = '';
 
     $company = '';
     if ($this->getCompany()) {
-      $company = $this->getCompany() . '<br>';
+      $company = self::htmlValue($this->getCompany()) . '<br>';
     }
 
     $title = '';
     if ($this->getTitle()) {
-      $title = $this->getTitle() . ' ';
+      $title = self::htmlValue($this->getTitle()) . ' ';
     }
 
     $country = '';
     $countryObject = $this->getCountry();
     if ($countryObject) {
-      $country = '<br>' . $countryObject->getShortNameLocal();
+      $country = '<br>' . self::htmlValue($countryObject->getShortNameLocal());
     }
 
     $result .= $company
-            . $title . "{$this->getFirstname()} {$this->getLastname()}<br>"
-            . "{$this->getStreet()}<br>"
-            . "{$this->getZip()} {$this->getCity()}"
+            . $title . self::htmlValue($this->getFirstname()) . ' ' . self::htmlValue($this->getLastname()) . '<br>'
+            . self::htmlValue($this->getStreet()) . '<br>'
+            . self::htmlValue($this->getZip()) . ' ' . self::htmlValue($this->getCity())
             . $country
     ;
 
@@ -866,20 +874,20 @@ class Member extends AbstractEntity
 
     $title = '';
     if ($this->getTitle()) {
-      $title = $this->getTitle() . ' ';
+      $title = self::htmlValue($this->getTitle()) . ' ';
     }
     $country = '';
     if ($mainLocation->getCountry()) {
-      $country = '<br>' . $mainLocation->getCountry()->getShortNameLocal();
+      $country = '<br>' . self::htmlValue($mainLocation->getCountry()->getShortNameLocal());
     }
     $company = '';
     if ($this->getCompany()) {
-      $company = $this->getCompany() . '<br>';
+      $company = self::htmlValue($this->getCompany()) . '<br>';
     }
     $result .= $company
-        . $title . "{$this->getFirstname()} {$this->getLastname()}<br>"
-        . "{$mainLocation->getStreet()}<br>"
-        . "{$mainLocation->getZip()} {$mainLocation->getCity()}"
+        . $title . self::htmlValue($this->getFirstname()) . ' ' . self::htmlValue($this->getLastname()) . '<br>'
+        . self::htmlValue($mainLocation->getStreet()) . '<br>'
+        . self::htmlValue($mainLocation->getZip()) . ' ' . self::htmlValue($mainLocation->getCity())
         . $country
     ;
 
@@ -889,10 +897,10 @@ class Member extends AbstractEntity
   public function buildHtmlInvoiceAdress(): string
   {
     if (!empty($this->getAltBillingName())) {
-      return "{$this->getAltBillingName()}<br>"
-      . "{$this->getAltBillingStreet()}<br>"
-      . "{$this->getAltBillingZip()} {$this->getAltBillingCity()}<br>"
-      . "{$this->getAltBillingCountry()?->getShortNameLocal()}"
+      return self::htmlValue($this->getAltBillingName()) . '<br>'
+      . self::htmlValue($this->getAltBillingStreet()) . '<br>'
+      . self::htmlValue($this->getAltBillingZip()) . ' ' . self::htmlValue($this->getAltBillingCity()) . '<br>'
+      . self::htmlValue($this->getAltBillingCountry()?->getShortNameLocal())
       ;
     } else {
       return $this->buildHtmlAddress();
