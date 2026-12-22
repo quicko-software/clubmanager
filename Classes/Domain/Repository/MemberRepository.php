@@ -70,7 +70,7 @@ class MemberRepository extends Repository
    * or storage page. Callers wanting a different profile must pass the flags
    * explicitly.
    *
-   * @param QueryInterface<T> $query
+   * @param QueryInterface<Member> $query
    * @param bool $ignoreEnableFields if TRUE, all enable fields are ignored. In
    *                                 combination with $fieldsToIgnore, only the
    *                                 listed fields are ignored. If FALSE, all
