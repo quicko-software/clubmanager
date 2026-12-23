@@ -1,5 +1,6 @@
 
 import BeUrlBuilder from './BeUrlBuilder';
+import escapeHtml from '../Util/escapeHtml';
 
 /**
   Usage:
@@ -54,7 +55,7 @@ export default class BeToolboxBuilder {
       markup += '<i class="bi ' + this.#getIconClass(tool) + '"></i>'
       markup += '</a>';
     }
-    markup += '<span class="bem_toolbox-label">' + this.text + '</span>';
+    markup += '<span class="bem_toolbox-label">' + escapeHtml(this.text) + '</span>';
     markup += '</div>';
     return markup;
   }
