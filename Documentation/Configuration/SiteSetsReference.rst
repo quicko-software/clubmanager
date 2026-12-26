@@ -52,6 +52,32 @@ Base set `quicko/clubmanager`
    Page/folder where new member journal entries are stored.
    If set to `0`, entries are stored in the same folder as the member record.
 
+.. confval:: clubmanager.mailLogo.file
+
+   :type: string
+   :Default: (empty)
+   :Path: settings.yaml
+
+   Logo at the top of emails, for example :file:`fileadmin/clubmanager/logo.png`
+   or `1:/clubmanager/logo.png`. Use PNG or JPG, many email programs do not show SVG.
+   If empty or not readable, the Quicko logo is shown.
+
+.. confval:: clubmanager.mailLogo.alt
+
+   :type: string
+   :Default: (empty)
+   :Path: settings.yaml
+
+   Alternative text of the logo. If empty, the website title of the site is used.
+
+.. confval:: clubmanager.mailLogo.width
+
+   :type: int
+   :Default: 237
+   :Path: settings.yaml
+
+   Width of the logo in pixels. Larger images are scaled down.
+
 .. confval:: page.theme.cookieconsent.enable
 
    :type: bool
