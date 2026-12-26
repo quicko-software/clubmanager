@@ -10,6 +10,9 @@ categories:
   Clubmanager.Membership:
     label: "Membership types and levels"
     parent: Clubmanager
+  Clubmanager.Mail:
+    label: "Emails"
+    parent: Clubmanager
 settings:
   clubmanager.memberJournalStoragePid:
     label: "Member Journal Storage Page"
@@ -47,3 +50,21 @@ settings:
     category: Clubmanager.Membership
     type: int
     default: 0
+  clubmanager.mailLogo.file:
+    label: "Logo in emails"
+    description: "Image file shown at the top of emails, for example fileadmin/clubmanager/logo.png or 1:/clubmanager/logo.png. PNG or JPG, because many email programs do not show SVG. If empty or not readable, the Quicko logo is shown."
+    category: Clubmanager.Mail
+    type: string
+    default: ""
+  clubmanager.mailLogo.alt:
+    label: "Alternative text of the logo"
+    description: "Shown and read aloud when the email program does not load images. If empty, the website title of the site is used."
+    category: Clubmanager.Mail
+    type: string
+    default: ""
+  clubmanager.mailLogo.width:
+    label: "Width of the logo in pixels"
+    description: "Larger images are scaled down to this width."
+    category: Clubmanager.Mail
+    type: int
+    default: 237

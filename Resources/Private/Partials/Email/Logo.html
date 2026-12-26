@@ -1,11 +1,20 @@
-<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:cm="http://typo3.org/ns/Quicko/Clubmanager/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:variable name="mailLogo" value="{siteConfig.settings.all.clubmanager.mailLogo}" />
+<f:variable name="mailLogoUri" value="" />
+<f:if condition="{mailLogo.file}">
+    <f:variable name="mailLogoUri"><cm:mailLogoUri file="{mailLogo.file}" width="{mailLogo.width}" baseUrl="{baseUrl}" /></f:variable>
+    <f:variable name="mailLogoAlt" value="{f:if(condition: mailLogo.alt, then: mailLogo.alt, else: siteConfig.configuration.websiteTitle)}" />
+</f:if>
 <tr>
     <td style="text-align:center;padding-bottom:20px">
-        <f:if condition="{baseUrl}">
+        <f:if condition="{mailLogoUri}">
             <f:then>
+                <img src="{mailLogoUri}" alt="{mailLogoAlt}" width="{mailLogo.width}" style="display:block;margin:0 auto;max-width:100%;height:auto" />
+            </f:then>
+            <f:else if="{baseUrl}">
                 <f:variable name="logoPath" value="{f:uri.resource(path:'EXT:clubmanager/Resources/Public/Images/quicko-clubmanager-login-logo.png') -> f:format.trim(characters:'/',side:'left')}" />
                 <img src="{baseUrl}{logoPath}" alt="Quicko – Der Clubmanager" width="237" height="119" style="display:block;margin:0 auto;max-width:100%;height:auto" />
-            </f:then>
+            </f:else>
             <f:else>
                 <f:image src="EXT:clubmanager/Resources/Public/Images/quicko-clubmanager-login-logo.png" absolute="1" alt="Quicko – Der Clubmanager" width="237" height="119" style="display:block;margin:0 auto;max-width:100%;height:auto" />
             </f:else>
