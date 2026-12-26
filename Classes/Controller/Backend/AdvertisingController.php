@@ -1,7 +1,8 @@
 <?php
 
 /*
- *   Copyright(c) 2022 codemacher UG (haftungsbeschränkt) All Rights Reserved.
+ *   Copyright (c) 2022 WirkWerk KIT GmbH
+ *   Part of the TYPO3 extension "clubmanager", licensed under GPL-2.0-or-later.
  *
  *   Created on : 27.09.2022, 23:20:31
  */
